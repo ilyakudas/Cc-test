@@ -297,6 +297,7 @@ window.tankDemo = {
   setView(x, y, z, { target = [0, 1.6, 0], fov } = {}) {
     controls.target.copy(drive.pos).add(new THREE.Vector3(...target));
     camera.position.copy(drive.pos).add(new THREE.Vector3(x, y, z));
+    controls.maxPolarAngle = Math.PI * 0.5; // allow level views for screenshots
     if (fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();

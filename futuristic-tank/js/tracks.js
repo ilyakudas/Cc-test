@@ -3,12 +3,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// Side-view wheel layout (x forward, y up). Matches the reference side view.
-export const WHEELS = [
-  { x: 3.85, y: 0.75, r: 0.3, type: 'idler' },
-  ...[2.85, 1.72, 0.58, -0.56, -1.7, -2.84].map((x) => ({ x, y: 0.4, r: 0.3, type: 'road' })),
-  { x: -3.85, y: 0.85, r: 0.36, type: 'sprocket' },
-];
+import { WHEELS } from './parts/constants.js';
+
+export { WHEELS };
 
 const LINK_HALF = 0.035; // half thickness of a link's base plate
 const TARGET_PITCH = 0.2;
