@@ -28,45 +28,40 @@ function addNoise(ctx, size, amount, rand) {
   ctx.putImageData(img, 0, 0);
 }
 
-function blotches(ctx, size, count, rgba, minR, maxR, rand) {
+// Soft round blotches. With `wrap`, each one is also drawn shifted by the
+// tile size so the texture repeats without seams.
+function blotches(ctx, size, count, rgba, minR, maxR, rand, wrap = false) {
+  const shifts = wrap ? [-size, 0, size] : [0];
   for (let i = 0; i < count; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
+    const x0 = rand() * size;
+    const y0 = rand() * size;
     const r = minR + rand() * (maxR - minR);
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, rgba);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    for (const dx of shifts) {
+      for (const dy of shifts) {
+        const x = x0 + dx;
+        const y = y0 + dy;
+        if (x + r < 0 || y + r < 0 || x - r > size || y - r > size) continue;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, rgba);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+    }
   }
 }
 
+// Seamless studio floor: faint mottling only (no slab joints), so it reads
+// as a photo cyclorama but still gives a little sense of motion when driving.
 function groundTexture(anisotropy) {
   const S = 512;
   const [c, g] = makeCanvas(S);
   const rand = rng(42);
-  g.fillStyle = '#c4c6c8';
+  g.fillStyle = '#c8c7c3';
   g.fillRect(0, 0, S, S);
-  blotches(g, S, 120, 'rgba(60,62,65,0.035)', 20, 90, rand);
-  blotches(g, S, 60, 'rgba(255,255,255,0.04)', 20, 70, rand);
-  addNoise(g, S, 8, rand);
-
-  // Concrete slab joints (2 x 2 slabs per tile).
-  for (const p of [1.5, S / 2 + 0.5]) {
-    g.strokeStyle = 'rgba(60,64,68,0.16)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(p, 0); g.lineTo(p, S);
-    g.moveTo(0, p); g.lineTo(S, p);
-    g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.08)';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.moveTo(p + 2.5, 0); g.lineTo(p + 2.5, S);
-    g.moveTo(0, p + 2.5); g.lineTo(S, p + 2.5);
-    g.stroke();
-  }
-
+  blotches(g, S, 90, 'rgba(70,68,64,0.009)', 20, 80, rand, true);
+  blotches(g, S, 50, 'rgba(255,255,255,0.009)', 20, 70, rand, true);
+  addNoise(g, S, 5, rand);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.anisotropy = anisotropy;
@@ -74,26 +69,31 @@ function groundTexture(anisotropy) {
   return tex;
 }
 
-// Subtle wear/grime used as the armor color map (multiplies the base color).
+// Fine satin wear used as the armor color map (multiplies the base color):
+// light, low-contrast mottling with a faint brushed grain, no streaks.
 function grimeTexture() {
   const S = 256;
   const [c, g] = makeCanvas(S);
   const rand = rng(7);
-  g.fillStyle = '#d2d2d2';
+  g.fillStyle = '#efefef';
   g.fillRect(0, 0, S, S);
-  blotches(g, S, 70, 'rgba(40,40,40,0.05)', 8, 40, rand);
-  blotches(g, S, 40, 'rgba(255,255,255,0.05)', 8, 30, rand);
-  for (let i = 0; i < 50; i++) {
-    g.strokeStyle = `rgba(45,45,45,${0.04 + rand() * 0.05})`;
-    g.lineWidth = 1 + rand() * 2;
+  blotches(g, S, 70, 'rgba(60,58,54,0.045)', 6, 30, rand, true);
+  blotches(g, S, 40, 'rgba(255,255,255,0.06)', 6, 24, rand, true);
+  // Brushed grain: short faint horizontal scratches.
+  for (let i = 0; i < 160; i++) {
     const x = rand() * S;
     const y = rand() * S;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + (rand() - 0.5) * 4, y + 10 + rand() * 50);
-    g.stroke();
+    const len = 6 + rand() * 26;
+    g.strokeStyle = rand() > 0.5 ? `rgba(70,68,64,${0.03 + rand() * 0.03})` : `rgba(255,255,255,${0.04 + rand() * 0.04})`;
+    g.lineWidth = 1;
+    for (const dx of [0, -S]) {
+      g.beginPath();
+      g.moveTo(x + dx, y + 0.5);
+      g.lineTo(x + dx + len, y + 0.5);
+      g.stroke();
+    }
   }
-  addNoise(g, S, 12, rand);
+  addNoise(g, S, 7, rand);
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;

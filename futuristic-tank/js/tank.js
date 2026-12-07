@@ -60,7 +60,7 @@ export function buildTank(tex) {
     gun.rotation.z = state.gun;
     sensorHead.rotation.y = Math.sin(time * 0.7) * 0.7;
     for (const p of parts) if (p.update) p.update(dt, state, time);
-    mats.glow.emissiveIntensity = glowBase * (0.88 + 0.12 * Math.sin(time * 2.2));
+    mats.glow.emissiveIntensity = glowBase * (0.97 + 0.03 * Math.sin(time * 2.2)); // subtle breathing
   }
 
   function dispose() {

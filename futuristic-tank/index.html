@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#aeb0b2">
+  <meta name="theme-color" content="#9d9c99">
   <title>Futuristic Tank — three.js</title>
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; background: #aeb0b2; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #dfe8ee; }
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; background: #9d9c99; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #dfe8ee; }
     #app canvas { display: block; }
     .hud { position: fixed; top: 16px; left: 18px; pointer-events: none; }
     .hud h1 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: #23292f; }
-    .hud h1 span { color: #0a8f9c; }
-    .stats { display: flex; gap: 18px; font-size: 13px; color: #4a535b; }
+    .hud h1 span { color: #05707a; }
+    .stats { display: flex; gap: 18px; font-size: 13px; color: #2b3237; }
     .stats b { color: #161b20; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.2em; text-align: right; }
-    #status { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #c2410c; }
+    #status { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #9a3412; }
     .panel { position: fixed; left: 18px; bottom: 44px; display: flex; flex-wrap: wrap; gap: 8px; }
     .panel button {
       font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
@@ -28,7 +28,7 @@
     .panel button.danger { border-color: rgba(255, 120, 60, 0.5); }
     .panel button.danger:hover:not(:disabled) { border-color: #ff7a3c; background: rgba(80, 30, 15, 0.75); }
     kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; margin-left: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
-    .keys { position: fixed; left: 18px; bottom: 16px; font-size: 12px; color: #4f5961; }
+    .keys { position: fixed; left: 18px; bottom: 16px; font-size: 12px; color: #2e3439; }
 
     /* ---------- Touch layout ---------- */
     .stick { display: none; }
@@ -48,7 +48,7 @@
     .stick.active .knob { background: rgba(71, 243, 255, 0.35); border-color: #47f3ff; box-shadow: 0 0 12px rgba(71, 243, 255, 0.5); }
     .stick .label {
       position: absolute; left: 0; right: 0; top: -22px; text-align: center; pointer-events: none;
-      font-size: 11px; letter-spacing: 0.14em; color: #3f474e; text-transform: uppercase;
+      font-size: 11px; letter-spacing: 0.14em; color: #2b3237; text-transform: uppercase;
     }
     body.touch-mode .hud { top: calc(12px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left)); }
     body.touch-mode .panel { top: calc(72px + env(safe-area-inset-top)); bottom: auto; left: calc(14px + env(safe-area-inset-left)); right: 14px; gap: 6px; }
