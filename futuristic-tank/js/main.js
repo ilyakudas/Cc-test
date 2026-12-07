@@ -270,8 +270,14 @@ renderer.setAnimationLoop((timestamp) => {
 window.tankDemo = {
   explode, rebuild, drive, scene,
   get tank() { return tank; },
-  setView(x, y, z) { // camera offset relative to the tank
-    controls.target.copy(drive.pos).setY(1.6);
+  // Camera offset relative to the tank; optional look-at target (also
+  // relative to the tank) and vertical field of view.
+  setView(x, y, z, { target = [0, 1.6, 0], fov } = {}) {
+    controls.target.copy(drive.pos).add(new THREE.Vector3(...target));
     camera.position.copy(drive.pos).add(new THREE.Vector3(x, y, z));
+    if (fov) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
   },
 };
