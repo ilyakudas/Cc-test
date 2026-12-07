@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Futuristic Tank — three.js</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #2c333b; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #dfe8ee; }
+    #app canvas { display: block; }
+    .hud { position: fixed; top: 16px; left: 18px; pointer-events: none; }
+    .hud h1 { margin: 0 0 6px; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+    .hud h1 span { color: #47f3ff; }
+    .stats { display: flex; gap: 18px; font-size: 13px; color: #9fb0bb; }
+    .stats b { color: #fff; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.2em; text-align: right; }
+    #status { margin-top: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #ff8a4a; }
+    .panel { position: fixed; left: 18px; bottom: 44px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .panel button {
+      font: inherit; font-size: 13px; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+      color: #dfe8ee; background: rgba(18, 24, 30, 0.75); border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(6px);
+    }
+    .panel button:hover:not(:disabled) { border-color: rgba(71, 243, 255, 0.6); }
+    .panel button:disabled { opacity: 0.4; cursor: default; }
+    .panel button.toggle::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: #59636b; vertical-align: 1px; }
+    .panel button.toggle.on::before { background: #47f3ff; box-shadow: 0 0 6px #47f3ff; }
+    .panel button.danger { border-color: rgba(255, 120, 60, 0.5); }
+    .panel button.danger:hover:not(:disabled) { border-color: #ff7a3c; background: rgba(80, 30, 15, 0.75); }
+    kbd { font: 11px ui-monospace, monospace; padding: 1px 5px; margin-left: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+    .keys { position: fixed; left: 18px; bottom: 16px; font-size: 12px; color: #8696a1; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div class="hud">
+    <h1>Futuristic <span>Tank</span></h1>
+    <div class="stats">
+      <div>Speed <b id="stat-speed">0</b> km/h</div>
+      <div>Turret <b id="stat-turret">0</b>°</div>
+    </div>
+    <div id="status"></div>
+  </div>
+
+  <div class="panel">
+    <button id="btn-demo" class="toggle on">Demo drive</button>
+    <button id="btn-turret" class="toggle on">Auto turret</button>
+    <button id="btn-explode" class="danger">Explode <kbd>X</kbd></button>
+    <button id="btn-rebuild">Rebuild <kbd>B</kbd></button>
+  </div>
+  <div class="keys">W/S drive · A/D steer · Q/E turret · R/F gun · drag to orbit · scroll to zoom</div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
