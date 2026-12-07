@@ -40,6 +40,7 @@ export function buildTank(tex) {
     body.add(t.group);
     for (const w of t.wheels) detach(w, { up: [3, 7], out: [4, 9], spin: 9, bounce: 0.4 });
     for (const l of t.links) detach(l, { up: [2, 7], out: [2, 8], spin: 12, bounce: 0.25 });
+    for (const e of t.extras) detach(e, { up: [2, 6], out: [3, 7], spin: 8, bounce: 0.3 });
   }
 
   root.traverse((o) => {
