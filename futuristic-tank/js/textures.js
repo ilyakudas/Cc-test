@@ -45,21 +45,21 @@ function groundTexture(anisotropy) {
   const S = 512;
   const [c, g] = makeCanvas(S);
   const rand = rng(42);
-  g.fillStyle = '#4b5157';
+  g.fillStyle = '#c4c6c8';
   g.fillRect(0, 0, S, S);
-  blotches(g, S, 160, 'rgba(20,22,25,0.10)', 20, 90, rand);
-  blotches(g, S, 90, 'rgba(255,255,255,0.05)', 20, 70, rand);
-  addNoise(g, S, 22, rand);
+  blotches(g, S, 120, 'rgba(60,62,65,0.035)', 20, 90, rand);
+  blotches(g, S, 60, 'rgba(255,255,255,0.04)', 20, 70, rand);
+  addNoise(g, S, 8, rand);
 
   // Concrete slab joints (2 x 2 slabs per tile).
   for (const p of [1.5, S / 2 + 0.5]) {
-    g.strokeStyle = 'rgba(16,18,21,0.9)';
-    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(60,64,68,0.16)';
+    g.lineWidth = 2;
     g.beginPath();
     g.moveTo(p, 0); g.lineTo(p, S);
     g.moveTo(0, p); g.lineTo(S, p);
     g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.06)';
+    g.strokeStyle = 'rgba(255,255,255,0.08)';
     g.lineWidth = 1;
     g.beginPath();
     g.moveTo(p + 2.5, 0); g.lineTo(p + 2.5, S);

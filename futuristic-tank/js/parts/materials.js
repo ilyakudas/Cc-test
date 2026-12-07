@@ -7,8 +7,8 @@ export function createMaterials(tex) {
   grimeWorld.repeat.set(0.3, 0.3);
   grimeWorld.needsUpdate = true;
   return {
-    armor: new THREE.MeshStandardMaterial({ color: 0x5f656b, metalness: 0.6, roughness: 0.45, map: grimeWorld }),
-    armorPlate: new THREE.MeshStandardMaterial({ color: 0x565c62, metalness: 0.6, roughness: 0.5, map: tex.grime }),
+    armor: new THREE.MeshStandardMaterial({ color: 0x5e6166, metalness: 0.25, roughness: 0.55, map: grimeWorld }),
+    armorPlate: new THREE.MeshStandardMaterial({ color: 0x55585c, metalness: 0.25, roughness: 0.6, map: tex.grime }),
     dark: new THREE.MeshStandardMaterial({ color: 0x33373b, metalness: 0.6, roughness: 0.6 }),
     seam: new THREE.MeshStandardMaterial({ color: 0x17191b, metalness: 0.3, roughness: 0.9 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x9aa1a8, metalness: 0.9, roughness: 0.28 }),

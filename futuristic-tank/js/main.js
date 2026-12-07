@@ -20,15 +20,18 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.85;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const BG = 0x2c333b;
+// Studio look matching the concept art: light-grey backdrop, and the floor
+// fades into it (fog = background color) like a seamless photo cyclorama.
+const BG = 0xaeb0b2;
 scene.background = new THREE.Color(BG);
-scene.fog = new THREE.Fog(BG, 45, 170);
+scene.fog = new THREE.Fog(BG, 70, 190);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.4;
+scene.environmentIntensity = 0.85;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 500);
 camera.position.set(11, 6.5, 12.5);
@@ -49,23 +52,38 @@ controls.maxDistance = 60;
 
 const textures = createTextures(renderer);
 
-scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x3a3630, 0.6));
-const sun = new THREE.DirectionalLight(0xfff2e0, 2.1);
+// Soft overhead key + bright fill, low contrast, like a softbox studio.
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8f91, 0.95));
+const sun = new THREE.DirectionalLight(0xffffff, 1.15);
 sun.castShadow = true;
 sun.shadow.mapSize.setScalar(COARSE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 90 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
+sun.shadow.radius = COARSE ? 3 : 6; // soft-edged shadows
 scene.add(sun, sun.target);
-const SUN_OFFSET = new THREE.Vector3(-8, 24, 13);
-const rim = new THREE.DirectionalLight(0x9fc8ff, 0.7);
-rim.position.set(-20, 10, -15);
-scene.add(rim);
+const SUN_OFFSET = new THREE.Vector3(5, 30, 4); // mostly overhead
+// Shadowless side fills (softboxes left and right) so the vertical armor
+// reads mid-grey like the concept instead of falling into shadow.
+for (const [x, y, z, i] of [[8, 6, -12, 0.75], [-8, 6, 12, 0.75], [-14, 4, -2, 0.35]]) {
+  const fill = new THREE.DirectionalLight(0xffffff, i);
+  fill.position.set(x, y, z);
+  scene.add(fill);
+}
+
+// Soft contact shadow under the tank (grounds it like the studio shot).
+const contactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(11, 6.2),
+  new THREE.MeshBasicMaterial({ map: textures.soft, color: 0x000000, transparent: true, opacity: 0.45, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
+);
+contactShadow.rotation.x = -Math.PI / 2;
+scene.add(contactShadow);
 
 textures.ground.repeat.set(100, 100);
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(800, 800),
-  new THREE.MeshStandardMaterial({ map: textures.ground, roughness: 0.92, metalness: 0.05 }),
+  // Floor albedo tuned so the lit floor matches the backdrop tone.
+  new THREE.MeshStandardMaterial({ map: textures.ground, color: 0xa4a5a6, roughness: 0.95, metalness: 0 }),
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
@@ -74,7 +92,7 @@ scene.add(ground);
 // ---------- Post-processing (bloom makes the cyan strips & fire glow) ----------
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: COARSE ? 2 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.25, 0.3, 1.0);
+const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.2, 0.25, 1.35); // threshold > lit surfaces: only emissives bloom
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.setSize(window.innerWidth, window.innerHeight);
@@ -188,6 +206,7 @@ function explode() {
   if (exploded) return;
   exploded = true;
   explosion.trigger(tank);
+  contactShadow.visible = false;
   refreshUI();
 }
 
@@ -197,6 +216,7 @@ function rebuild() {
   tank.dispose();
   drive.speed = drive.yawRate = drive.pitch = drive.roll = 0;
   tank = spawnTank();
+  contactShadow.visible = true;
   exploded = false;
   refreshUI();
 }
@@ -252,6 +272,8 @@ renderer.setAnimationLoop((timestamp) => {
 
   sun.position.copy(drive.pos).add(SUN_OFFSET);
   sun.target.position.copy(drive.pos);
+  contactShadow.position.set(drive.pos.x, 0.012, drive.pos.z);
+  contactShadow.rotation.z = drive.heading;
 
   ui.speed.textContent = exploded ? '0' : Math.round(Math.abs(drive.speed) * 3.6);
   ui.angle.textContent = Math.round(THREE.MathUtils.radToDeg(drive.turret) % 360);
