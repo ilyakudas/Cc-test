@@ -8,10 +8,14 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createTextures } from './textures.js';
 import { buildTank, TRACK_Z } from './tank.js';
 import { ExplosionSystem } from './explosion.js';
+import { createJoystick, setupTouchMode } from './touchControls.js';
+
+// Phones/tablets: lighter render settings.
+const COARSE = window.matchMedia('(pointer: coarse)').matches;
 
 // ---------- Renderer / scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, COARSE ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -28,6 +32,14 @@ scene.environmentIntensity = 0.4;
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 500);
 camera.position.set(11, 6.5, 12.5);
+// Portrait screens: wider lens and a step back so the whole tank fits.
+function fitCamera() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.fov = camera.aspect < 1 ? 58 : 42;
+  camera.updateProjectionMatrix();
+}
+fitCamera();
+if (camera.aspect < 1) camera.position.multiplyScalar(1.45);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 1.6, 0);
 controls.enableDamping = true;
@@ -40,7 +52,7 @@ const textures = createTextures(renderer);
 scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x3a3630, 0.6));
 const sun = new THREE.DirectionalLight(0xfff2e0, 2.1);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(COARSE ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 90 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.03;
@@ -60,7 +72,7 @@ ground.receiveShadow = true;
 scene.add(ground);
 
 // ---------- Post-processing (bloom makes the cyan strips & fire glow) ----------
-const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: COARSE ? 2 : 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.25, 0.3, 1.0);
 composer.addPass(bloom);
@@ -68,8 +80,7 @@ composer.addPass(new OutputPass());
 composer.setSize(window.innerWidth, window.innerHeight);
 
 window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+  fitCamera();
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setSize(window.innerWidth, window.innerHeight);
 });
@@ -114,8 +125,10 @@ function updateDrive(dt) {
     throttle = 0.42;
     steer = 0.38 + 0.25 * Math.sin(time * 0.21);
   } else {
-    throttle = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
-    steer = (keys.has('KeyA') ? 1 : 0) - (keys.has('KeyD') ? 1 : 0);
+    throttle = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0) + driveStick.y;
+    steer = (keys.has('KeyA') ? 1 : 0) - (keys.has('KeyD') ? 1 : 0) - driveStick.x;
+    throttle = THREE.MathUtils.clamp(throttle, -1, 1);
+    steer = THREE.MathUtils.clamp(steer, -1, 1);
   }
   const prevSpeed = drive.speed;
   drive.speed = approach(drive.speed, throttle * MAX_SPEED, ACCEL * dt);
@@ -132,8 +145,10 @@ function updateDrive(dt) {
     drive.turret += (target - drive.turret) * Math.min(1, dt * 2);
     drive.gun = 0.05 + 0.06 * Math.sin(time * 0.7);
   } else {
-    drive.turret += ((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0)) * TURRET_SPEED * dt;
-    drive.gun += ((keys.has('KeyR') ? 1 : 0) - (keys.has('KeyF') ? 1 : 0)) * GUN_SPEED * dt;
+    const turn = THREE.MathUtils.clamp((keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0) - aimStick.x, -1, 1);
+    const lift = THREE.MathUtils.clamp((keys.has('KeyR') ? 1 : 0) - (keys.has('KeyF') ? 1 : 0) + aimStick.y, -1, 1);
+    drive.turret += turn * TURRET_SPEED * dt;
+    drive.gun += lift * GUN_SPEED * dt;
     drive.gun = THREE.MathUtils.clamp(drive.gun, GUN_MIN, GUN_MAX);
   }
 
@@ -166,7 +181,7 @@ function refreshUI() {
   ui.demo.classList.toggle('on', demoDrive);
   ui.turret.classList.toggle('on', autoTurret);
   ui.demo.disabled = ui.turret.disabled = ui.explode.disabled = exploded;
-  ui.status.textContent = exploded ? 'DESTROYED — press B or Rebuild' : '';
+  ui.status.textContent = exploded ? 'DESTROYED — hit Rebuild' : '';
 }
 
 function explode() {
@@ -201,6 +216,16 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyB') rebuild();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+// Touch: left stick drives (up = forward, sides = steer), right stick
+// turns the turret (sides) and raises / lowers the gun (up / down).
+const driveStick = createJoystick(document.getElementById('stick-drive'), () => {
+  if (demoDrive) { demoDrive = false; refreshUI(); }
+});
+const aimStick = createJoystick(document.getElementById('stick-aim'), () => {
+  if (autoTurret) { autoTurret = false; refreshUI(); }
+});
+setupTouchMode();
 window.addEventListener('blur', () => keys.clear());
 refreshUI();
 

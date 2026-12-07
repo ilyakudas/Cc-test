@@ -28,8 +28,13 @@ import map in `index.html`.
 | B | Rebuild |
 | Mouse | Drag to orbit, scroll to zoom |
 
+**Touch (phones / tablets):** the left joystick drives (push up to go forward,
+sideways to steer). The right joystick turns the turret (sideways) and raises or
+lowers the gun (up / down). Use both at once. Drag anywhere else to orbit the
+camera and pinch to zoom. The on-screen buttons explode and rebuild the tank.
+
 **Demo drive** and **Auto turret** are on at start. Pressing a drive or turret
-key switches the matching one off.
+key, or touching a joystick, switches the matching one off.
 
 ## Files
 
@@ -39,6 +44,7 @@ key switches the matching one off.
 | `js/tank.js` | Tank model: hull, skirts, fender pods, turret, railgun, sensor, light strips |
 | `js/tracks.js` | Wheels + track links that run around the wheels (convex-hull loop) |
 | `js/explosion.js` | Flash, fireball, smoke, sparks, shockwave, scorch mark, debris physics |
+| `js/touchControls.js` | On-screen joysticks and the touch layout switch |
 | `js/textures.js` | Procedural canvas textures (ground, grime, smoke, scorch) |
 
 ## How it works
